@@ -190,21 +190,20 @@ export default function App() {
           setTotalPages(data.totalPages || 1);
           setZoneSummary(data.zoneSummary || null);
 
-          // Automatic deep concelho/district/query live scrape when cache has few listings!
-          const hasLocationFilter =
-            f.concelho !== 'all' || f.district !== 'all' || f.q.trim().length >= 3;
+          // Automatic deep live scrape ONLY when a specific concelho is selected!
+          const hasConcelhoSelected = f.district !== 'all' && f.concelho !== 'all';
           const hasExtraNarrowing =
             f.minPrice || f.maxPrice || f.minArea || f.maxArea || f.onlyFavorites || f.dealRating !== 'all';
 
-          if (allowAutoFetch && hasLocationFilter && !hasExtraNarrowing && data.total < 25) {
-            const locKey = `${f.district}|${f.concelho}|${f.q.trim().toLowerCase()}|${f.transaction}`;
+          if (allowAutoFetch && hasConcelhoSelected && !hasExtraNarrowing && data.total < 25) {
+            const locKey = `${f.district}|${f.concelho}|${f.transaction}`;
             if (!autoFetchedRef.current.has(locKey)) {
               autoFetchedRef.current.add(locKey);
               deepPageRef.current[locKey] = 1;
               triggerSync({
-                district: f.district !== 'all' ? f.district : '',
-                concelho: f.concelho !== 'all' ? f.concelho : '',
-                q: f.q.trim(),
+                district: f.district,
+                concelho: f.concelho,
+                q: '',
                 transaction: f.transaction,
                 startPage: 1,
                 silent: true,
@@ -567,14 +566,18 @@ export default function App() {
                       <h3 className="font-display font-bold text-lg text-[#141414]">
                         {sync?.running
                           ? `A procurar anúncios reais em ${locationLabel}...`
+                          : filters.district !== 'all' && filters.concelho === 'all'
+                          ? `Seleciona um concelho em ${filters.district}`
                           : stats && stats.total === 0
-                          ? 'Escolhe uma zona em Portugal para começar'
+                          ? 'Escolhe um distrito e um concelho para começar'
                           : `Sem resultados carregados para ${locationLabel}`}
                       </h3>
                       <p className="text-sm text-[#5B6057] max-w-lg mx-auto">
                         {sync?.running
                           ? 'Os anúncios aparecem automaticamente à medida que chegam do Imovirtual, OLX e CustoJusto e o €/m² real da zona é calculado em tempo real.'
-                          : 'A Imobibi não usa valores pré-carregados: escolhe um distrito/concelho acima (ou uma zona rápida abaixo) para ir buscar os anúncios em tempo real e calcular o preço médio real por m² (∑€/∑m²).'}
+                          : filters.district !== 'all' && filters.concelho === 'all'
+                          ? `Escolhe o concelho acima para ir buscar automaticamente os imóveis dessa zona e calcular a média real €/m² (∑€/∑m²).`
+                          : 'A Imobibi só vai buscar anúncios quando selecionas um concelho (ou clicas em Procurar) e calcula a média real €/m² (∑€/∑m²) diretamente sobre os imóveis carregados.'}
                       </p>
 
                       {!sync?.running && (
