@@ -124,7 +124,7 @@ if (fs.existsSync(distDir)) {
   });
 }
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n🏠 Imobibi pronta em http://localhost:${PORT}`);
   console.log(`📦 Imóveis atualmente carregados: ${getTotalListingsCount()} (carregamento 100% sob pedido)`);
 });
